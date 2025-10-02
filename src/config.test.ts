@@ -386,3 +386,85 @@ mute: 28
     expect(rules[0].mod_action?.action_reason_options).toBeDefined();
     expect(rules[0].mod_action?.action_reason_options?.search_method).toEqual("regex");
 });
+
+test("is_reply as array with both values", () => {
+    const input = `---
+is_reply: [true, false]
+body: [harassment]
+mute: 7
+---`;
+
+    const t = () => {
+        parseRules(input);
+    };
+
+    expect(t).not.toThrow();
+    const rules = parseRules(input);
+    expect(rules[0].is_reply).toEqual([true, false]);
+});
+
+test("is_reply as array with single true", () => {
+    const input = `---
+is_reply: [true]
+body: [spam]
+mute: 3
+---`;
+
+    const t = () => {
+        parseRules(input);
+    };
+
+    expect(t).not.toThrow();
+    const rules = parseRules(input);
+    expect(rules[0].is_reply).toEqual([true]);
+});
+
+test("is_reply as array edge case - single false becomes null", () => {
+    // YAML parser quirk: [false] becomes null. Workaround: use `false` or `[true, false]`
+    const input = `---
+is_reply:
+  - false
+body: [unwanted content]
+reply: "Your message has been received"
+---`;
+
+    const t = () => {
+        parseRules(input);
+    };
+
+    expect(t).not.toThrow();
+    const rules = parseRules(input);
+    expect(rules[0].is_reply).toBeNull();
+});
+
+test("is_reply backward compatibility with boolean true", () => {
+    const input = `---
+is_reply: true
+subject: [appeal]
+reply: "We will review your appeal"
+---`;
+
+    const t = () => {
+        parseRules(input);
+    };
+
+    expect(t).not.toThrow();
+    const rules = parseRules(input);
+    expect(rules[0].is_reply).toBe(true);
+});
+
+test("is_reply backward compatibility with boolean false", () => {
+    const input = `---
+is_reply: false
+body: [question]
+reply: "Please check our FAQ"
+---`;
+
+    const t = () => {
+        parseRules(input);
+    };
+
+    expect(t).not.toThrow();
+    const rules = parseRules(input);
+    expect(rules[0].is_reply).toBe(false);
+});

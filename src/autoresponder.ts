@@ -138,9 +138,19 @@ export async function onModmailReceiveEvent (event: ModMail, context: TriggerCon
 
     // Narrow down to eligible rules
     if (isFirstMessage) {
-        rules = rules.filter(rule => !rule.is_reply && !rule.is_first_user_reply);
+        rules = rules.filter(rule => {
+            if (Array.isArray(rule.is_reply)) {
+                return rule.is_reply.includes(false);
+            }
+            return !rule.is_reply && !rule.is_first_user_reply;
+        });
     } else {
-        rules = rules.filter(rule => rule.is_reply ?? (rule.is_first_user_reply && isFirstUserReply));
+        rules = rules.filter(rule => {
+            if (Array.isArray(rule.is_reply)) {
+                return rule.is_reply.includes(true);
+            }
+            return rule.is_reply ?? (rule.is_first_user_reply && isFirstUserReply);
+        });
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
